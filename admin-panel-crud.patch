@@ -142,3 +142,94 @@ diff --git a/admin-panel/app.js b/admin-panel/app.js
 +    view.append(table(['الأستاذ', 'البريد', 'التخصص والمواد', 'الحالة', 'إجراءات'], rows))
    }
 *** End Patch
+diff --git a/server/admin-api.js b/server/admin-api.js
+--- a/server/admin-api.js
++++ b/server/admin-api.js
+@@ -191,6 +191,7 @@
+         active: teacher.active === true,
+         createdAt: teacher.createdAt,
+         approvedAt: teacher.approvedAt ?? null,
++        invited: String(teacher.uid).startsWith('invite:'),
+       })).sort((left, right) => left.displayName.localeCompare(right.displayName, 'ar')),
+@@ -335,6 +336,34 @@
+ 
+     try {
++      if (request.method === 'POST' && pathname === '/api/admin/teachers') {
++        const payload = await readJsonBody(request)
++        const email = String(payload?.email ?? '').trim().toLowerCase()
++        const displayName = String(payload?.displayName ?? '').trim()
++        const specialty = String(payload?.specialty ?? '').trim()
++        const title = String(payload?.title ?? '').trim()
++        const subjects = Array.isArray(payload?.subjects) ? payload.subjects : []
++        if (!emailPattern.test(email) || email.length > 200) return jsonResponse(response, 400, { error: 'بريد الأستاذ غير صالح.' })
++        if (displayName.length < 2 || displayName.length > 100) return jsonResponse(response, 400, { error: 'اسم الأستاذ يجب أن يكون بين حرفين و100 حرف.' })
++        if (specialty.length > 100 || title.length > 100) return jsonResponse(response, 400, { error: 'التخصص أو المسمى غير صالح.' })
++        if (subjects.length > 12 || subjects.some((subject) => typeof subject !== 'string' || !subject.trim() || subject.trim().length > 100)) {
++          return jsonResponse(response, 400, { error: 'قائمة المواد غير صالحة.' })
++        }
++        const teachers = await readTeacherProfiles()
++        if (Object.values(teachers).some((teacher) => String(teacher.email ?? '').toLowerCase() === email)) {
++          return jsonResponse(response, 409, { error: 'يوجد أستاذ بهذا البريد مسبقاً.' })
++        }
++        const now = new Date().toISOString()
++        const uid = `invite:${randomUUID()}`
++        teachers[uid] = {
++          uid, email, displayName, specialty, title,
++          subjects: [...new Set(subjects.map((subject) => subject.trim()))],
++          active: true, createdAt: now, approvedAt: now, invited: true,
++        }
++        await saveTeacherProfiles(teachers)
++        return jsonResponse(response, 201, { uid, email, displayName, active: true })
++      }
++
+       const teacherMatch = pathname.match(/^\/api\/admin\/teachers\/([^/]+)$/)
+@@ -344,6 +373,15 @@
+           teacherUid = ''
+         }
+       }
++      if (teacherMatch && request.method === 'DELETE' &&
++          /^[A-Za-z0-9_.:-]{1,128}$/.test(teacherUid)) {
++        const teachers = await readTeacherProfiles()
++        if (!teachers[teacherUid]) return jsonResponse(response, 404, { error: 'حساب الأستاذ غير موجود.' })
++        await revokeTeacherSessions(teacherUid)
++        delete teachers[teacherUid]
++        await saveTeacherProfiles(teachers)
++        return jsonResponse(response, 200, { ok: true })
++      }
+       if (teacherMatch && request.method === 'PATCH' &&
+           /^[A-Za-z0-9_.:-]{1,128}$/.test(teacherUid)) {
+diff --git a/server/api.js b/server/api.js
+--- a/server/api.js
++++ b/server/api.js
+@@ -1136,6 +1136,15 @@
+       const identity = await verifyGoogleIdentityToken(payload?.idToken)
+       const teachers = await readTeacherProfiles()
+       let teacher = teachers[identity.uid]
++      if (!teacher) {
++        const inviteUid = Object.keys(teachers).find((key) => key.startsWith('invite:') &&
++          String(teachers[key].email ?? '').toLowerCase() === identity.email)
++        if (inviteUid) {
++          teacher = teachers[identity.uid] = { ...teachers[inviteUid], uid: identity.uid, invited: false }
++          delete teachers[inviteUid]
++          await saveTeacherProfiles(teachers)
++        }
++      }
+       if (!teacher) {
+         teacher = teachers[identity.uid] = {
+diff --git a/admin-panel/styles.css b/admin-panel/styles.css
+--- a/admin-panel/styles.css
++++ b/admin-panel/styles.css
+@@ -72,3 +72,10 @@
+   td, th { padding: 9px 7px; }
+ }
++
++/* نوافذ الإضافة والتعديل */
++dialog.form-dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, calc(100% - 24px)); max-height: calc(100% - 24px); box-shadow: 0 20px 60px rgba(0,0,0,.35); font-family: inherit; direction: rtl; }
++dialog.form-dialog::backdrop { background: rgba(20,10,14,.55); }
++dialog.form-dialog form { display: grid; gap: 12px; padding: 20px; }
++dialog.form-dialog h3 { margin: 0 0 4px; }
++dialog.form-dialog label { display: grid; gap: 6px; font-weight: 600; }
++dialog.form-dialog input, dialog.form-dialog textarea { width: 100%; padding: 10px 12px; border: 1px solid #cdbfc3; border-radius: 10px; font: inherit; }
++dialog.form-dialog .dialog-actions { display: flex; gap: 8px; justify-content: flex-start; flex-wrap: wrap; }
++.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+*** End Patch
