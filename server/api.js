@@ -560,7 +560,11 @@ const apiServer = createServer(async (request, response) => {
     response.writeHead(origin && !allowedOrigins.has(origin) ? 403 : 204)
     return response.end()
   }
-  if (requestUrl.pathname === '/admin' || requestUrl.pathname === '/admin/') {
+    if (requestUrl.pathname === '/admin') {
+    response.writeHead(302, { Location: '/admin/' })
+    return response.end()
+  }
+  if (requestUrl.pathname === '/admin/') {
     try {
       const contents = await readFile(resolve(projectDirectory, 'admin-panel', 'dist', 'index.html'), 'utf8')
       response.setHeader('content-type', 'text/html; charset=utf-8')
