@@ -4,6 +4,7 @@ import {
   createGoogleIdentityTokenVerifier,
   FirebaseConfigurationError,
   FirebaseIdentityError,
+  getConfiguredFirebaseApp,
 } from '../server/firebase-auth.js'
 
 function verifierFor(decoded) {
@@ -69,4 +70,24 @@ test('rejects Firebase token verification failures', async () => {
     },
   }))
   await assert.rejects(verify('valid-firebase-id-token-value'), FirebaseIdentityError)
+})
+
+test('rejects service-account credentials for a different Firebase project', () => {
+  const previousProjectId = process.env.FIREBASE_PROJECT_ID
+  const previousServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  process.env.FIREBASE_PROJECT_ID = 'new-project-id'
+  process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
+    project_id: 'another-project',
+    client_email: 'firebase-admin@example.test',
+    private_key: 'not-used',
+  })
+
+  try {
+    assert.throws(getConfiguredFirebaseApp, FirebaseConfigurationError)
+  } finally {
+    if (previousProjectId === undefined) delete process.env.FIREBASE_PROJECT_ID
+    else process.env.FIREBASE_PROJECT_ID = previousProjectId
+    if (previousServiceAccount === undefined) delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+    else process.env.FIREBASE_SERVICE_ACCOUNT_JSON = previousServiceAccount
+  }
 })

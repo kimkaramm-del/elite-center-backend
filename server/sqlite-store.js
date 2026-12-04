@@ -63,5 +63,10 @@ export function createSqliteStore(databasePath) {
     })()
   }
 
-  return { get, set, update, migrateLegacyFiles, close: () => database.close() }
+  function entries() {
+    return database.prepare('SELECT key, value FROM app_data').all()
+      .map(({ key, value }) => ({ key, value: JSON.parse(value) }))
+  }
+
+  return { get, set, update, migrateLegacyFiles, entries, close: () => database.close() }
 }

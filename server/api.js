@@ -8,6 +8,7 @@ import { createCommunityStore } from './community-store.js'
 import { inspectMarksWorkbook } from './marks-import.js'
 import { initializeRuntimeData, migrateLegacyData } from './runtime-data.js'
 import { createSqliteStore } from './sqlite-store.js'
+import { createFirebaseDataStore } from './firebase-data-store.js'
 import { createAdminApi } from './admin-api.js'
 import { FirebaseConfigurationError, FirebaseIdentityError, verifyGoogleIdentityToken } from './firebase-auth.js'
 import { googleStudentRegistrationState } from './google-student-registration.js'
@@ -15,8 +16,9 @@ import { googleStudentRegistrationState } from './google-student-registration.js
 const serverDirectory = dirname(fileURLToPath(import.meta.url))
 const projectDirectory = resolve(serverDirectory, '..')
 const dataDirectory = resolve(process.env.ELITE_DATA_DIR ?? serverDirectory)
-const dataStore = createSqliteStore(resolve(dataDirectory, 'elite-center.sqlite'))
-const communityStore = createCommunityStore(dataStore)
+let dataStore
+let communityStore
+let adminApi
 const studentPhotosPath = resolve(dataDirectory, 'student-photos')
 const registrationRateLimits = new Map()
 const codeVerificationRateLimits = new Map()
@@ -49,25 +51,25 @@ async function readCatalog() {
 }
 
 async function saveCatalog(catalog) {
-  dataStore.set('catalog', catalog)
+  return dataStore.set('catalog', catalog)
 }
 
 async function readRegistrationRequests() {
-  const requests = dataStore.get('requests', [])
+  const requests = await dataStore.get('requests', [])
   return Array.isArray(requests) ? requests : []
 }
 
 async function saveRegistrationRequests(requests) {
-  dataStore.set('requests', requests)
+  return dataStore.set('requests', requests)
 }
 
 async function readStaffAccounts() {
-  const payload = dataStore.get('staffAccounts', { accounts: [] })
+  const payload = await dataStore.get('staffAccounts', { accounts: [] })
   return { accounts: Array.isArray(payload.accounts) ? payload.accounts : [] }
 }
 
 async function saveStaffAccounts(accounts) {
-  dataStore.set('staffAccounts', { accounts })
+  return dataStore.set('staffAccounts', { accounts })
 }
 
 async function hashAccessCode(code) {
@@ -111,7 +113,7 @@ async function readSubscriptions() {
 }
 
 async function readSubscriptionsFromDisk() {
-  const payload = dataStore.get('subscriptions', { codes: [] })
+  const payload = await dataStore.get('subscriptions', { codes: [] })
   const subscriptions = { codes: Array.isArray(payload.codes) ? payload.codes : [] }
   let needsSave = false
   for (const entry of subscriptions.codes) {
@@ -143,20 +145,20 @@ async function saveSubscriptions(subscriptions) {
   const safeSubscriptions = {
     codes: subscriptions.codes.map(({ code: _code, ...entry }) => entry),
   }
-  dataStore.set('subscriptions', safeSubscriptions)
+  return dataStore.set('subscriptions', safeSubscriptions)
 }
 
 function findSessionSubscription(subscriptions, session) {
   return subscriptions.codes.find((entry) =>
     entry.id === session.subscriptionId &&
-    String(entry.email ?? '').toLowerCase() === session.email &&
+    String(entry.email ?? '').trim().toLowerCase() === session.email &&
     entry.active !== false
   ) ?? null
 }
 
 async function findAccessCodeSubscription(subscriptions, code, email) {
   for (const entry of subscriptions.codes) {
-    if (String(entry.email ?? '').toLowerCase() !== email || entry.active === false) continue
+    if (String(entry.email ?? '').trim().toLowerCase() !== email || entry.active === false) continue
     if (await matchesAccessCode(code, entry)) return entry
   }
   return null
@@ -185,25 +187,25 @@ async function revokeTeacherSessions(uid) {
 }
 
 async function readNewsReactions() {
-  const payload = dataStore.get('newsReactions', { reactions: {} })
+  const payload = await dataStore.get('newsReactions', { reactions: {} })
   return payload.reactions && typeof payload.reactions === 'object' ? payload.reactions : {}
 }
 
 async function saveNewsReactions(reactions) {
-  dataStore.set('newsReactions', { reactions })
+  return dataStore.set('newsReactions', { reactions })
 }
 
 async function readStudentProfiles() {
-  const payload = dataStore.get('studentProfiles', { profiles: {} })
+  const payload = await dataStore.get('studentProfiles', { profiles: {} })
   return payload.profiles && typeof payload.profiles === 'object' ? payload.profiles : {}
 }
 
 async function saveStudentProfiles(profiles) {
-  dataStore.set('studentProfiles', { profiles })
+  return dataStore.set('studentProfiles', { profiles })
 }
 
 async function readFirebaseStudentLinks() {
-  const payload = dataStore.get('firebaseStudentLinks', { users: {} })
+  const payload = await dataStore.get('firebaseStudentLinks', { users: {} })
   const users = Object.create(null)
   if (payload.users && typeof payload.users === 'object' && !Array.isArray(payload.users)) {
     Object.assign(users, payload.users)
@@ -212,7 +214,7 @@ async function readFirebaseStudentLinks() {
 }
 
 async function saveFirebaseStudentLinks(users) {
-  dataStore.set('firebaseStudentLinks', { users })
+  return dataStore.set('firebaseStudentLinks', { users })
 }
 
 async function unlinkFirebaseStudent(subscriptionId) {
@@ -227,7 +229,7 @@ async function unlinkFirebaseStudent(subscriptionId) {
 }
 
 async function readTeacherProfiles() {
-  const payload = dataStore.get('teacherProfiles', { teachers: {} })
+  const payload = await dataStore.get('teacherProfiles', { teachers: {} })
   const teachers = Object.create(null)
   if (payload.teachers && typeof payload.teachers === 'object' && !Array.isArray(payload.teachers)) {
     Object.assign(teachers, payload.teachers)
@@ -236,7 +238,7 @@ async function readTeacherProfiles() {
 }
 
 async function saveTeacherProfiles(teachers) {
-  dataStore.set('teacherProfiles', { teachers })
+  return dataStore.set('teacherProfiles', { teachers })
 }
 
 function parseStudentPhoto(dataUrl) {
@@ -345,7 +347,7 @@ async function persistStudentSessions() {
 }
 
 async function loadStudentSessions() {
-  const payload = dataStore.get('studentSessions', { sessions: [] })
+  const payload = await dataStore.get('studentSessions', { sessions: [] })
   const sessions = Array.isArray(payload.sessions) ? payload.sessions : []
   for (const session of sessions) {
     const validBase = /^[a-f0-9]{64}$/.test(session.id ?? '') &&
@@ -513,28 +515,30 @@ function jsonResponse(response, statusCode, payload) {
   response.end(JSON.stringify(payload))
 }
 
-const adminApi = createAdminApi({
-  readJsonBody,
-  jsonResponse,
-  readCatalog,
-  saveCatalog,
-  readRegistrationRequests,
-  saveRegistrationRequests,
-  readSubscriptions,
-  saveSubscriptions,
-  readStaffAccounts,
-  saveStaffAccounts,
-  hashAccessCode,
-  matchesAccessCode,
-  generateAccessCode,
-  revokeStudentSessions,
-  readTeacherProfiles,
-  saveTeacherProfiles,
-  revokeTeacherSessions,
-  unlinkFirebaseStudent,
-  communityStore,
-  inspectMarksWorkbook,
-})
+function initializeAdminApi() {
+  adminApi = createAdminApi({
+    readJsonBody,
+    jsonResponse,
+    readCatalog,
+    saveCatalog,
+    readRegistrationRequests,
+    saveRegistrationRequests,
+    readSubscriptions,
+    saveSubscriptions,
+    readStaffAccounts,
+    saveStaffAccounts,
+    hashAccessCode,
+    matchesAccessCode,
+    generateAccessCode,
+    revokeStudentSessions,
+    readTeacherProfiles,
+    saveTeacherProfiles,
+    revokeTeacherSessions,
+    unlinkFirebaseStudent,
+    communityStore,
+    inspectMarksWorkbook,
+  })
+}
 
 const apiServer = createServer(async (request, response) => {
   const requestUrl = new URL(request.url, 'http://127.0.0.1')
@@ -560,7 +564,12 @@ const apiServer = createServer(async (request, response) => {
     response.writeHead(origin && !allowedOrigins.has(origin) ? 403 : 204)
     return response.end()
   }
-  if (requestUrl.pathname === '/admin' || requestUrl.pathname === '/admin/') {
+  if (requestUrl.pathname === '/admin') {
+    response.setHeader('location', `/admin/${requestUrl.search}`)
+    response.writeHead(302)
+    return response.end()
+  }
+  if (requestUrl.pathname === '/admin/') {
     try {
       const contents = await readFile(resolve(projectDirectory, 'admin-panel', 'dist', 'index.html'), 'utf8')
       response.setHeader('content-type', 'text/html; charset=utf-8')
@@ -1038,7 +1047,7 @@ const apiServer = createServer(async (request, response) => {
         if (!linkedSubscription || linkedSubscription.active === false) {
           return jsonResponse(response, 403, { error: 'الاشتراك المرتبط غير فعال.' })
         }
-        if (String(linkedSubscription.email ?? '').toLowerCase() !== identity.email) {
+        if (String(linkedSubscription.email ?? '').trim().toLowerCase() !== identity.email) {
           return jsonResponse(response, 200, {
             needsInstituteCode: true,
             email: identity.email,
@@ -1401,7 +1410,24 @@ async function main() {
     dataDirectory,
     catalogSeedPath: resolve(projectDirectory, 'server', 'catalog.json'),
   })
-  migrateLegacyData(dataStore, dataDirectory)
+
+  const databaseType = process.env.DATA_STORE || 'sqlite'
+  if (!['sqlite', 'firebase'].includes(databaseType)) {
+    throw new Error('DATA_STORE must be either "sqlite" or "firebase".')
+  }
+  const sqliteStore = createSqliteStore(resolve(dataDirectory, 'elite-center.sqlite'))
+  if (databaseType === 'firebase') {
+    const firebaseStore = createFirebaseDataStore()
+    await firebaseStore.importFrom(sqliteStore)
+    await migrateLegacyData(firebaseStore, dataDirectory)
+    sqliteStore.close()
+    dataStore = firebaseStore
+  } else {
+    dataStore = sqliteStore
+    await migrateLegacyData(dataStore, dataDirectory)
+  }
+  communityStore = createCommunityStore(dataStore)
+  initializeAdminApi()
   await readSubscriptions()
   await loadStudentSessions()
   const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3001)

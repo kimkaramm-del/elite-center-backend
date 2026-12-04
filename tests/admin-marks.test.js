@@ -97,6 +97,7 @@ before(async () => {
         subjects: [
           { id: 'math', name: 'رياضيات' },
           { id: 'science', name: 'علوم' },
+          { id: 'cpp', name: 'C++' },
         ],
       }],
       news: [],
@@ -120,6 +121,9 @@ before(async () => {
         { id: 'stale-grade-id-student', studentName: 'طالب بمعرف صف قديم', grade: gradeTitle, gradeId: 2, subjectIds: ['math'], active: true, codeHash: safeHash, codeSalt: safeSalt },
         { id: 'request-student', studentName: 'طالب طلب التسجيل', requestId, active: true, codeHash: safeHash, codeSalt: safeSalt },
         { id: 'grade-wide-student', studentName: 'طالب اشتراك عام', grade: gradeTitle, active: true, codeHash: safeHash, codeSalt: safeSalt },
+        { id: 'cpp-id-student', studentName: 'طالب برمجة', gradeId: 1, subjectIds: ['cpp'], subjectNames: ['C++'], active: true, codeHash: safeHash, codeSalt: safeSalt },
+        { id: 'cpp-name-student', studentName: 'طالب بالاسم', gradeId: 1, subjectNames: ['C++'], active: true, codeHash: safeHash, codeSalt: safeSalt },
+        { id: 'cpp-other-grade-student', studentName: 'طالب بصف آخر', gradeId: 2, subjectIds: ['cpp'], subjectNames: ['C++'], active: true, codeHash: safeHash, codeSalt: safeSalt },
       ],
     }),
   ])
@@ -208,6 +212,94 @@ test('lists enrolled students and saves marks only for the selected grade and su
   assert.equal(community.marks.find((item) => item.subscriptionId === 'math-student').score, 97)
   assert.equal(community.notifications.filter((item) => item.type === 'marks').length, 3)
   assert.equal(community.imports.filter((item) => item.source === 'manual').length, 2)
+})
+
+test('matches C++ enrolment by valid subject ID or saved name within the correct grade', async () => {
+  const loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: {
+      origin: baseUrl,
+      'X-Elite-CSRF': '1',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ code: 'test-admin-code' }),
+  })
+  assert.equal(loginResponse.status, 200)
+  const cookie = loginResponse.headers.get('set-cookie')?.split(';', 1)[0]
+  assert.ok(cookie?.startsWith('elite_admin_session='))
+
+  const response = await fetch(`${baseUrl}/api/admin/marks/roster?gradeId=1&subjectId=cpp`, {
+    headers: { origin: baseUrl, cookie },
+  })
+  assert.equal(response.status, 200)
+  const roster = await response.json()
+  assert.deepEqual(roster.items.map((item) => item.id), [
+    'grade-wide-student',
+    'cpp-name-student',
+    'cpp-id-student',
+  ])
+})
+
+test('redirects the admin root to the canonical trailing-slash URL', async () => {
+  const response = await fetch(`${baseUrl}/admin?from=login`, {
+    redirect: 'manual',
+  })
+
+  assert.equal(response.status, 302)
+  assert.equal(response.headers.get('location'), '/admin/?from=login')
+})
+
+test('accepts C++ as a display name only when its subject ID is valid', async () => {
+  const loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: {
+      origin: baseUrl,
+      'X-Elite-CSRF': '1',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ code: 'test-admin-code' }),
+  })
+  assert.equal(loginResponse.status, 200)
+  const cookie = loginResponse.headers.get('set-cookie')?.split(';', 1)[0]
+  assert.ok(cookie?.startsWith('elite_admin_session='))
+  const headers = {
+    origin: baseUrl,
+    cookie,
+    'X-Elite-CSRF': '1',
+    'content-type': 'application/json',
+  }
+  const catalog = {
+    grades: [{
+      id: 1,
+      name: 'التجريبي',
+      title: gradeTitle,
+      stage: 'المرحلة التجريبية',
+      subjects: [{ id: 'cpp', name: 'C++', price: 0, currency: '$', teachers: [] }],
+    }],
+    news: [],
+    settings: {},
+  }
+
+  const validResponse = await fetch(`${baseUrl}/api/admin/catalog`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify(catalog),
+  })
+  assert.equal(validResponse.status, 200)
+  assert.deepEqual(readStoredData('catalog').grades[0].subjects[0], catalog.grades[0].subjects[0])
+
+  const invalidResponse = await fetch(`${baseUrl}/api/admin/catalog`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({
+      ...catalog,
+      grades: [{
+        ...catalog.grades[0],
+        subjects: [{ ...catalog.grades[0].subjects[0], id: 'C++' }],
+      }],
+    }),
+  })
+  assert.equal(invalidResponse.status, 400)
 })
 
 test('allows the deployed admin origin to use credentialed, secure admin sessions', async () => {

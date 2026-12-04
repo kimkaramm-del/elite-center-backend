@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server/start.js",
+    "build": "npm run admin:build",
     "admin:build": "node admin-panel/build.mjs",
     "test": "node --test"
   },

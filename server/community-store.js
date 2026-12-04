@@ -12,7 +12,7 @@ export function createCommunityStore(dataStore) {
   let writeQueue = Promise.resolve()
 
   async function read() {
-    return { ...emptyData(), ...dataStore.get('community', emptyData()) }
+    return { ...emptyData(), ...await dataStore.get('community', emptyData()) }
   }
 
   async function update(mutator) {
