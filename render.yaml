@@ -7,7 +7,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: API_BASE_URL
-        value: https://elite-center-server.onrender.com
+        value: https://elite-center-backend.onrender.com
     headers:
       - path: /*
         name: X-Content-Type-Options
@@ -23,7 +23,7 @@ services:
     runtime: node
     region: frankfurt
     plan: starter
-    buildCommand: npm ci
+    buildCommand: npm ci && npm run admin:build
     startCommand: npm start
     healthCheckPath: /api/health
     disk:
@@ -41,13 +41,19 @@ services:
         value: 0.0.0.0
       - key: ELITE_DATA_DIR
         value: /var/data
+      - key: DATA_STORE
+        value: sqlite
       - key: TRUST_PROXY
         value: "true"
+      - key: API_BASE_URL
+        value: https://elite-center-backend.onrender.com
       - key: CORS_ORIGINS
         value: https://elite-center-admin.onrender.com
       - key: ADMIN_ACCESS_CODE
         sync: false
       - key: FIREBASE_PROJECT_ID
-        sync: false
+        value: elite-center-5
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_DATABASE_URL
         sync: false
