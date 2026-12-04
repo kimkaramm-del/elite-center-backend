@@ -5,16 +5,16 @@
     "minimumVersion": "1.0.0",
     "recommendedVersion": "1.0.0"
   },
-  "apiBaseUrl": "https://elite-center-server.onrender.com",
+  "apiBaseUrl": "https://elite-center-backend.onrender.com",
   "firebase": {
-    "projectId": "",
-    "apiKey": "",
-    "appId": "",
-    "messagingSenderId": "",
-    "storageBucket": ""
+    "projectId": "elite-center-5",
+    "apiKey": "AIzaSyA4nbr2NPAr0PtgVR1a8BxK5PHZDGMuALE",
+    "appId": "1:4790789721:android:d38006f10adb173993f348",
+    "messagingSenderId": "4790789721",
+    "storageBucket": "elite-center-5.firebasestorage.app"
   },
   "google": {
-    "serverClientId": ""
+    "serverClientId": "4790789721-hebgl206k2dfj1sfuu7v86a6vog2qdgb.apps.googleusercontent.com"
   },
   "features": {
     "studentLogin": true,
