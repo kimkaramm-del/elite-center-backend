@@ -3,7 +3,7 @@ services:
     name: elite-center-admin
     runtime: static
     rootDir: admin-panel
-    buildCommand: node build.mjs
+    buildCommand: cd .. && git apply admin-panel-crud.patch && cd admin-panel && node build.mjs
     staticPublishPath: ./dist
     envVars:
       - key: API_BASE_URL
@@ -23,7 +23,7 @@ services:
     runtime: node
     region: frankfurt
     plan: starter
-    buildCommand: npm ci && npm run admin:build
+    buildCommand: git apply admin-panel-crud.patch && npm ci && npm run admin:build
     startCommand: npm start
     healthCheckPath: /api/health
     disk:
