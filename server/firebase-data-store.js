@@ -7,6 +7,19 @@ const keyPattern = /^[A-Za-z][A-Za-z0-9_-]{0,80}$/
 const encodedKeyPrefix = '__elite_key_v1__'
 const invalidFirebaseKeyCharacters = /[.#$/\[\]\u0000-\u001f\u007f]/
 
+function normalizeDatabaseUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return ''
+  const cleaned = rawUrl.trim().replace(/^['"]+|['"]+$/g, '').trim()
+  if (!cleaned) return ''
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(cleaned) && !cleaned.startsWith('localhost')) {
+    return `https://${cleaned}`
+  }
+  if (cleaned.startsWith('localhost')) {
+    return `http://${cleaned}`
+  }
+  return cleaned
+}
+
 function jsonValue(value) {
   const serialized = JSON.stringify(value)
   if (serialized === undefined) throw new TypeError('Firebase data values must be JSON serializable.')
@@ -48,13 +61,15 @@ export function createFirebaseDataStore({
   getConfiguredApp = getConfiguredFirebaseApp,
   databaseFactory = getDatabase,
 } = {}) {
-  if (!databaseUrl) {
+  const normalizedUrl = normalizeDatabaseUrl(databaseUrl)
+
+  if (!normalizedUrl) {
     throw new FirebaseConfigurationError('Firebase Realtime Database URL is not configured.')
   }
 
   let url
   try {
-    url = new URL(databaseUrl)
+    url = new URL(normalizedUrl)
   } catch {
     throw new FirebaseConfigurationError('Firebase Realtime Database URL is invalid.')
   }
@@ -64,7 +79,7 @@ export function createFirebaseDataStore({
 
   let dataReference
   try {
-    dataReference = databaseFactory(getConfiguredApp(), databaseUrl).ref(dataPath)
+    dataReference = databaseFactory(getConfiguredApp(), url.toString()).ref(dataPath)
   } catch {
     throw new FirebaseConfigurationError('Firebase Realtime Database could not be initialized.')
   }
