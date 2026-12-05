@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { getDatabase } from 'firebase-admin/database'
+import { getDatabaseWithUrl } from 'firebase-admin/database'
 import { FirebaseConfigurationError, getConfiguredFirebaseApp } from './firebase-auth.js'
 
 const dataPath = 'elite_center_data'
@@ -59,7 +59,7 @@ function decodeValue(value) {
 export function createFirebaseDataStore({
   databaseUrl = process.env.FIREBASE_DATABASE_URL,
   getConfiguredApp = getConfiguredFirebaseApp,
-  databaseFactory = getDatabase,
+  databaseFactory = (app, databaseUrl) => getDatabaseWithUrl(databaseUrl, app),
 } = {}) {
   const normalizedUrl = normalizeDatabaseUrl(databaseUrl)
 
