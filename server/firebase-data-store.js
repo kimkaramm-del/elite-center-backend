@@ -80,8 +80,14 @@ export function createFirebaseDataStore({
   let dataReference
   try {
     dataReference = databaseFactory(getConfiguredApp(), url.toString()).ref(dataPath)
-  } catch {
-    throw new FirebaseConfigurationError('Firebase Realtime Database could not be initialized.')
+  } catch (error) {
+    // Keep the specific configuration message (e.g. invalid service-account JSON,
+    // project ID mismatch) instead of hiding it behind a generic error.
+    if (error instanceof FirebaseConfigurationError) throw error
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new FirebaseConfigurationError(
+      `Firebase Realtime Database could not be initialized: ${reason}`,
+    )
   }
 
   function referenceFor(key) {
