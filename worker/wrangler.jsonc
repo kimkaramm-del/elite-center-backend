@@ -1,0 +1,23 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "elite-center-worker",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "triggers": {
+    "crons": ["15 4 * * *"]
+  },
+  "vars": {
+    "ENVIRONMENT": "local",
+    "API_BASE_URL": "http://127.0.0.1:8787",
+    "CORS_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "elite-center-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

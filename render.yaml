@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: elite-center-admin
     runtime: static
+    name: elite-center-admin
     rootDir: admin-panel
-    buildCommand: cd .. && git apply admin-panel-crud.patch && cd admin-panel && node build.mjs
+    buildCommand: node build.mjs
     staticPublishPath: ./dist
     envVars:
       - key: API_BASE_URL
@@ -16,14 +16,39 @@ services:
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
       - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: same-origin
+      - path: /*
         name: Content-Security-Policy
-        value: default-src 'self'; connect-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+        value: default-src 'self'; connect-src 'self' https://elite-center-backend.onrender.com; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  - type: web
+    runtime: static
+    name: elite-centre-remote-config
+    rootDir: remote-config
+    buildCommand: node ../scripts/validate-remote-config.mjs
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /config.json
+        name: Content-Type
+        value: application/json; charset=utf-8
+      - path: /config.json
+        name: Cache-Control
+        value: public, max-age=60, stale-while-revalidate=300
   - type: web
     name: elite-center-server
     runtime: node
     region: frankfurt
     plan: starter
-    buildCommand: git apply admin-panel-crud.patch && npm ci && npm run admin:build
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
     disk:
@@ -31,29 +56,23 @@ services:
       mountPath: /var/data
       sizeGB: 1
     envVars:
+      - key: NODE_VERSION
+        value: "24.12.0"
       - key: NODE_ENV
         value: production
-      - key: NODE_VERSION
-        value: 24.12.0
       - key: API_PORT
         value: "10000"
       - key: API_HOST
         value: 0.0.0.0
       - key: ELITE_DATA_DIR
         value: /var/data
-      - key: DATA_STORE
-        value: sqlite
       - key: TRUST_PROXY
         value: "true"
-      - key: API_BASE_URL
-        value: https://elite-center-backend.onrender.com
       - key: CORS_ORIGINS
         value: https://elite-center-admin.onrender.com
       - key: ADMIN_ACCESS_CODE
         sync: false
       - key: FIREBASE_PROJECT_ID
-        value: elite-center-5
-      - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
-      - key: FIREBASE_DATABASE_URL
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false

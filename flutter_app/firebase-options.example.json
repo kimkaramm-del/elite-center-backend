@@ -1,0 +1,8 @@
+{
+  "API_BASE_URL": "https://elite-center-backend.onrender.com",
+  "FIREBASE_API_KEY": "replace-with-firebase-api-key",
+  "FIREBASE_APP_ID": "replace-with-firebase-app-id",
+  "FIREBASE_MESSAGING_SENDER_ID": "replace-with-messaging-sender-id",
+  "FIREBASE_PROJECT_ID": "elite-center-5",
+  "GOOGLE_SERVER_CLIENT_ID": "replace-with-web-client-id.apps.googleusercontent.com"
+}

@@ -15,6 +15,10 @@ export function createSqliteStore(databasePath) {
       value TEXT NOT NULL,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS worker_bridge_nonces (
+      nonce TEXT PRIMARY KEY NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
   `)
 
   const selectValue = database.prepare('SELECT value FROM app_data WHERE key = ?')
@@ -25,6 +29,18 @@ export function createSqliteStore(databasePath) {
       value = excluded.value,
       updated_at = CURRENT_TIMESTAMP
   `)
+  const deleteExpiredNonces = database.prepare(
+    'DELETE FROM worker_bridge_nonces WHERE expires_at <= ?',
+  )
+  const insertNonce = database.prepare(`
+    INSERT INTO worker_bridge_nonces (nonce, expires_at)
+    VALUES (?, ?)
+    ON CONFLICT(nonce) DO NOTHING
+  `)
+  const consumeNonceTransaction = database.transaction((nonce, expiresAt, now) => {
+    deleteExpiredNonces.run(now)
+    return insertNonce.run(nonce, expiresAt).changes === 1
+  })
 
   function get(key, fallback) {
     const row = selectValue.get(key)
@@ -48,6 +64,14 @@ export function createSqliteStore(databasePath) {
     })()
   }
 
+  function consumeNonce(nonce, expiresAt, now = Math.floor(Date.now() / 1000)) {
+    if (typeof nonce !== 'string' || nonce.length < 1 || nonce.length > 200 ||
+        !Number.isSafeInteger(expiresAt) || !Number.isSafeInteger(now)) {
+      throw new TypeError('Worker bridge nonce input is invalid.')
+    }
+    return consumeNonceTransaction(nonce, expiresAt, now)
+  }
+
   function migrateLegacyFiles(entries) {
     database.transaction(() => {
       for (const { key, path, fallback } of entries) {
@@ -63,10 +87,5 @@ export function createSqliteStore(databasePath) {
     })()
   }
 
-  function entries() {
-    return database.prepare('SELECT key, value FROM app_data').all()
-      .map(({ key, value }) => ({ key, value: JSON.parse(value) }))
-  }
-
-  return { get, set, update, migrateLegacyFiles, entries, close: () => database.close() }
+  return { get, set, update, consumeNonce, migrateLegacyFiles, close: () => database.close() }
 }
