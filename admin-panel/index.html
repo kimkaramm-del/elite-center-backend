@@ -2,616 +2,128 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>إدارة مركز النخبة · SVSTEC</title>
-    <!-- استيراد خط عربي عصري وأنيق -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-      /* =========================================================
-         متغيرات التصميم والألوان (Design Tokens)
-         ========================================================= */
-      :root {
-        color-scheme: light;
-        --font-sans: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        
-        /* لوحة الألوان */
-        --bg-body: #f5f1ee;
-        --bg-surface: #ffffff;
-        --bg-subtle: #faf8f6;
-        --bg-muted: #eee5e0;
-        
-        --text-main: #241218;
-        --text-secondary: #5c4b4e;
-        --text-muted: #827375;
-        
-        --brand-primary: #6b263c;
-        --brand-primary-hover: #541c2e;
-        --brand-primary-light: #fdf4f6;
-        --brand-accent: #9c6b3e;
-        
-        --danger: #b42b33;
-        --danger-hover: #912026;
-        --danger-bg: #fdf0ef;
-        
-        --success-text: #1c5928;
-        --success-bg: #eaf6ec;
-        
-        --border-color: #e6dcd6;
-        --border-input: #d4c6be;
-        --focus-ring: rgba(107, 38, 60, 0.18);
-        
-        --shadow-sm: 0 2px 8px rgba(40, 21, 27, 0.04);
-        --shadow-md: 0 10px 30px rgba(40, 21, 27, 0.07);
-        
-        --radius-sm: 8px;
-        --radius-md: 12px;
-        --radius-lg: 18px;
-        --radius-full: 9999px;
-        
-        --transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-      }
-
-      /* =========================================================
-         إعادة الضبط والأساسيات (Reset & Base)
-         ========================================================= */
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        min-width: 320px;
-        font-family: var(--font-sans);
-        color: var(--text-main);
-        background-color: var(--bg-body);
-        background-image: radial-gradient(at 100% 0%, rgba(107, 38, 60, 0.04) 0px, transparent 50%),
-                          radial-gradient(at 0% 100%, rgba(156, 107, 62, 0.05) 0px, transparent 50%);
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      button, input, textarea, select {
-        font: inherit;
-      }
-
-      .hidden {
-        display: none !important;
-      }
-
-      /* =========================================================
-         الهيكل الرئيسي والشريط العلوي (Shell & Topbar)
-         ========================================================= */
-      .shell {
-        width: min(1240px, calc(100% - 32px));
-        margin: 28px auto 64px;
-      }
-
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        padding: 18px 24px;
-        margin-bottom: 24px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-sm);
-      }
-
-      .brand-group {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .eyebrow {
-        margin: 0 0 2px;
-        color: var(--brand-accent);
-        font-size: 0.78rem;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(1.5rem, 2.8vw, 2.1rem);
-        font-weight: 800;
-        color: var(--text-main);
-        line-height: 1.25;
-      }
-
-      h2 {
-        margin-top: 0;
-        margin-bottom: 12px;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--text-main);
-      }
-
-      h3 {
-        margin-top: 0;
-        font-size: 1.1rem;
-        font-weight: 700;
-      }
-
-      p {
-        margin-top: 0;
-      }
-
-      /* =========================================================
-         الألواح والبطاقات (Panels)
-         ========================================================= */
-      .panel {
-        padding: 26px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-lg);
-        background: var(--bg-surface);
-        box-shadow: var(--shadow-md);
-      }
-
-      .login-panel {
-        max-width: 440px;
-        margin: 56px auto;
-        padding: 34px 30px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .login-panel::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        left: 0;
-        height: 4px;
-        background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
-      }
-
-      .login-icon {
-        width: 48px;
-        height: 48px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--brand-primary-light);
-        color: var(--brand-primary);
-        border-radius: var(--radius-md);
-        margin-bottom: 16px;
-      }
-
-      .login-panel p {
-        color: var(--text-secondary);
-        font-size: 0.95rem;
-        margin-bottom: 22px;
-      }
-
-      /* =========================================================
-         النماذج وحقول الإدخال (Forms & Inputs)
-         ========================================================= */
-      form {
-        display: grid;
-        gap: 14px;
-      }
-
-      .field-group {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-
-      label {
-        font-weight: 700;
-        font-size: 0.92rem;
-        color: var(--text-main);
-      }
-
-      input, textarea, select {
-        width: 100%;
-        padding: 11px 14px;
-        border: 1.5px solid var(--border-input);
-        border-radius: var(--radius-sm);
-        color: var(--text-main);
-        background: var(--bg-subtle);
-        transition: var(--transition);
-      }
-
-      input:focus, textarea:focus, select:focus {
-        outline: none;
-        background: var(--bg-surface);
-        border-color: var(--brand-primary);
-        box-shadow: 0 0 0 4px var(--focus-ring);
-      }
-
-      textarea {
-        min-height: 260px;
-        resize: vertical;
-        direction: ltr;
-        text-align: left;
-        font-family: var(--font-mono);
-        font-size: 0.88rem;
-      }
-
-      textarea.rtl {
-        min-height: 110px;
-        direction: rtl;
-        text-align: right;
-        font-family: var(--font-sans);
-        font-size: 0.95rem;
-      }
-
-      /* =========================================================
-         الأزرار (Buttons)
-         ========================================================= */
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border: 1px solid transparent;
-        border-radius: var(--radius-sm);
-        padding: 11px 18px;
-        cursor: pointer;
-        font-weight: 700;
-        font-size: 0.95rem;
-        transition: var(--transition);
-        user-select: none;
-      }
-
-      .button:active:not(:disabled) {
-        transform: translateY(1px);
-      }
-
-      .button:disabled {
-        opacity: 0.55;
-        cursor: wait;
-      }
-
-      .primary {
-        color: #ffffff;
-        background: var(--brand-primary);
-        box-shadow: 0 4px 12px rgba(107, 38, 60, 0.2);
-      }
-
-      .primary:hover:not(:disabled) {
-        background: var(--brand-primary-hover);
-        box-shadow: 0 6px 16px rgba(107, 38, 60, 0.28);
-      }
-
-      .secondary {
-        color: var(--brand-primary);
-        background: var(--bg-muted);
-        border-color: #dfd3cd;
-      }
-
-      .secondary:hover:not(:disabled) {
-        background: #e3d7d1;
-      }
-
-      .danger {
-        color: #ffffff;
-        background: var(--danger);
-      }
-
-      .danger:hover:not(:disabled) {
-        background: var(--danger-hover);
-      }
-
-      .small {
-        padding: 7px 12px;
-        font-size: 0.85rem;
-        border-radius: 7px;
-      }
-
-      /* =========================================================
-         التنبيهات (Notices)
-         ========================================================= */
-      .notice {
-        padding: 14px 18px;
-        margin-bottom: 18px;
-        border-radius: var(--radius-md);
-        background: var(--success-bg);
-        color: var(--success-text);
-        border: 1px solid rgba(28, 89, 40, 0.18);
-        font-weight: 600;
-        font-size: 0.95rem;
-        animation: fadeIn 0.25s ease;
-      }
-
-      .notice.error {
-        background: var(--danger-bg);
-        color: var(--danger);
-        border-color: rgba(180, 43, 51, 0.2);
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-6px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      /* =========================================================
-         بطاقات الملخص والتبويبات (Summary & Tabs)
-         ========================================================= */
-      .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-        gap: 14px;
-        margin-bottom: 22px;
-      }
-
-      .summary-card {
-        padding: 18px 20px;
-        border-radius: var(--radius-md);
-        background: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        box-shadow: var(--shadow-sm);
-        transition: var(--transition);
-      }
-
-      .summary-card:hover {
-        transform: translateY(-2px);
-        border-color: #d6c5bc;
-      }
-
-      .summary-card strong {
-        display: block;
-        font-size: 1.75rem;
-        font-weight: 800;
-        color: var(--brand-primary);
-        line-height: 1.2;
-        margin-bottom: 4px;
-      }
-
-      .summary-card span {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-        font-weight: 600;
-      }
-
-      .tabs {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        margin: 8px 0 18px;
-        padding: 6px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-full);
-        box-shadow: var(--shadow-sm);
-        scrollbar-width: thin;
-      }
-
-      .tab {
-        flex: 0 0 auto;
-        padding: 9px 18px;
-        border: 1px solid transparent;
-        border-radius: var(--radius-full);
-        background: transparent;
-        color: var(--text-secondary);
-        font-weight: 700;
-        font-size: 0.92rem;
-        cursor: pointer;
-        transition: var(--transition);
-      }
-
-      .tab:hover:not(.active) {
-        background: var(--bg-subtle);
-        color: var(--text-main);
-      }
-
-      .tab.active {
-        color: #ffffff;
-        background: var(--brand-primary);
-        box-shadow: 0 3px 10px rgba(107, 38, 60, 0.22);
-      }
-
-      /* =========================================================
-         محتوى العرض والجداول (View Panel & Tables)
-         ========================================================= */
-      .view-panel {
-        min-height: 300px;
-      }
-
-      .view-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding-bottom: 14px;
-        margin-bottom: 18px;
-        border-bottom: 1px solid var(--border-color);
-      }
-
-      .view-heading h2 {
-        margin: 0;
-      }
-
-      .table-wrap {
-        overflow-x: auto;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.92rem;
-        background: var(--bg-surface);
-      }
-
-      th, td {
-        padding: 13px 14px;
-        border-bottom: 1px solid var(--border-color);
-        text-align: right;
-        vertical-align: middle;
-      }
-
-      th {
-        background: var(--bg-subtle);
-        color: var(--text-secondary);
-        font-weight: 700;
-        white-space: nowrap;
-      }
-
-      tbody tr:last-child td {
-        border-bottom: none;
-      }
-
-      tbody tr:hover {
-        background: #fcfaf9;
-      }
-
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        min-width: 165px;
-      }
-
-      .muted {
-        color: var(--text-muted);
-      }
-
-      .empty {
-        padding: 42px 16px;
-        color: var(--text-muted);
-        text-align: center;
-        font-weight: 600;
-      }
-
-      .form-row {
-        display: flex;
-        gap: 12px;
-        align-items: flex-end;
-        margin-bottom: 18px;
-        padding: 16px;
-        background: var(--bg-subtle);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius-md);
-      }
-
-      .form-row > * {
-        flex: 1;
-      }
-
-      .form-row .button {
-        flex: 0 0 auto;
-      }
-
-      .code-output {
-        direction: ltr;
-        display: inline-block;
-        padding: 3px 8px;
-        background: var(--brand-primary-light);
-        color: var(--brand-primary);
-        border-radius: 6px;
-        font-family: var(--font-mono);
-        font-weight: 800;
-        user-select: all;
-      }
-
-      /* =========================================================
-         التجاوب مع الشاشات الصغيرة (Responsive)
-         ========================================================= */
-      @media (max-width: 640px) {
-        .shell {
-          width: min(100% - 20px, 1240px);
-          margin-top: 16px;
-        }
-        .topbar {
-          padding: 14px 16px;
-        }
-        .panel {
-          padding: 18px;
-        }
-        .login-panel {
-          margin: 28px auto;
-          padding: 24px 20px;
-        }
-        .tabs {
-          border-radius: var(--radius-md);
-        }
-        .view-heading, .form-row {
-          align-items: stretch;
-          flex-direction: column;
-        }
-        td, th {
-          padding: 10px;
-        }
-      }
-    </style>
-
-    <!-- ربط سكربتات الإعداد والتطبيق الخاصة بالباك اند -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' __CSP_CONNECT_SRC__; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'">
+    <title>إدارة مركز النخبة</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./navigation.css">
     <script src="./runtime-config.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
     <main class="shell">
-      <!-- الشريط العلوي -->
       <header class="topbar">
-        <div class="brand-group">
+        <div>
           <p class="eyebrow">SVSTEC · ELITE CENTRE</p>
           <h1>لوحة الإدارة</h1>
         </div>
-        <button id="logout" class="button secondary hidden" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-          <span>تسجيل الخروج</span>
-        </button>
+        <button id="logout" class="button secondary hidden" type="button">تسجيل الخروج</button>
       </header>
 
-      <!-- شريط التنبيهات والحالة -->
       <p id="notice" class="notice hidden" role="status" aria-live="polite"></p>
 
-      <!-- شاشة تسجيل الدخول -->
       <section id="login-panel" class="panel login-panel">
-        <div class="login-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
         <h2>دخول الإدارة</h2>
-        <p>أدخل رمز الإدارة للمتابعة. لا يتم حفظ الرمز في هذا المتصفح لضمان أعلى مستوى من الأمان.</p>
+        <p>أدخل رمز الإدارة. لا يتم حفظ الرمز في هذا المتصفح.</p>
         <form id="login-form">
-          <div class="field-group">
-            <label for="access-code">رمز الإدارة</label>
-            <input id="access-code" name="code" type="password" placeholder="••••••••••••" autocomplete="current-password" required maxlength="200">
-          </div>
-          <button class="button primary" type="submit">
-            <span>دخول آمن</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12"/>
-              <polyline points="12 19 5 12 12 5"/>
-            </svg>
-          </button>
+          <label for="access-code">رمز الإدارة</label>
+          <input id="access-code" name="code" type="password" autocomplete="current-password" required maxlength="200">
+          <button class="button primary" type="submit">دخول آمن</button>
         </form>
       </section>
 
-      <!-- لوحة التحكم الرئيسية بعد تسجيل الدخول -->
       <section id="dashboard" class="hidden">
-        <div id="summary" class="summary-grid"></div>
-        
-        <nav class="tabs" aria-label="أقسام الإدارة">
-          <button class="tab active" data-view="requests" type="button">طلبات التسجيل</button>
-          <button class="tab" data-view="subscriptions" type="button">الاشتراكات</button>
-          <button class="tab" data-view="teachers" type="button">الأساتذة</button>
-          <button class="tab" data-view="announcements" type="button">الإعلانات</button>
-          <button class="tab" data-view="moderation" type="button">المجتمع والبلاغات</button>
-          <button class="tab" data-view="marks" type="button">العلامات</button>
-          <button class="tab" data-view="catalog" type="button">الكتالوج</button>
-        </nav>
-
-        <section id="view" class="panel view-panel" aria-live="polite"></section>
+        <section class="dashboard-hero" aria-label="مساحة تعليمية وإدارية لمركز النخبة">
+          <div class="dashboard-hero__copy">
+            <p class="dashboard-hero__eyebrow">ELITE LEARNING SPACE</p>
+            <h2>كل إنجاز يبدأ بفكرة.</h2>
+            <p>منظومة واحدة لمتابعة الطلاب، وتنظيم المسارات الدراسية، وصناعة تجربة تعليمية أفضل.</p>
+            <div class="dashboard-hero__tags" aria-hidden="true">
+              <span>تعليم</span><span>متابعة</span><span>تميّز</span>
+            </div>
+          </div>
+          <div class="learning-art" aria-hidden="true">
+            <div class="learning-art__glow"></div>
+            <div class="learning-art__book">
+              <div class="learning-art__cover"></div>
+              <div class="learning-art__page learning-art__page--left"></div>
+              <div class="learning-art__page learning-art__page--right"></div>
+              <div class="learning-art__spine"></div>
+            </div>
+            <div class="learning-art__tile learning-art__tile--math">π</div>
+            <div class="learning-art__tile learning-art__tile--grade">A+</div>
+            <div class="learning-art__tile learning-art__tile--science">✦</div>
+            <div class="learning-art__pencil"></div>
+            <div class="learning-art__spark learning-art__spark--one"></div>
+            <div class="learning-art__spark learning-art__spark--two"></div>
+          </div>
+        </section>
+        <div class="dashboard-layout">
+          <aside class="admin-sidebar" aria-label="التنقل الإداري">
+            <div class="sidebar-brand">
+              <span class="sidebar-emblem" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none">
+                  <path d="M7 10.5c5.1-1.6 9.5-.8 13 2.2v18c-3.5-3-7.9-3.8-13-2.2v-18Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M33 10.5c-5.1-1.6-9.5-.8-13 2.2v18c3.5-3 7.9-3.8 13-2.2v-18Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M20 13v17.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="m14 7 6-3 6 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="sidebar-brand-copy">
+                <span class="sidebar-kicker">ELITE CENTRE</span>
+                <strong>إدارة المركز</strong>
+                <span class="sidebar-caption">مساحة العمل الإدارية</span>
+              </span>
+            </div>
+            <p class="sidebar-section-label">القوائم الرئيسية</p>
+            <nav class="tabs admin-nav" aria-label="أقسام الإدارة">
+              <button class="tab active" data-view="requests" aria-current="page" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3.8h7l4 4V20H7a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4v4h4M8.5 12h7M8.5 16h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">طلبات التسجيل</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="subscriptions" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16v11H4zM4 10.5h16M8 15h3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 4.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">الاشتراكات</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="teachers" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 4.5a3.2 3.2 0 0 1 0 6.2M17 14.5h.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">الأساتذة</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="announcements" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 14V9a1.5 1.5 0 0 1 1.5-1.5h3L18 4v15l-9.5-3.5h-3A1.5 1.5 0 0 1 4 14Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 15.5 1.5 4h3l-2-5M20 9l2-1M20 14l2 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">الإعلانات</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="moderation" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11H11l-5 3v-3H4v-11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">المجتمع والبلاغات</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="marks" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 3.5h14v17H5zM8 8h8M8 12h3M8 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m14 11 1.5 1.5L19 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="nav-label">العلامات</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="attendance" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 14l2.2 2.2 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="nav-label">الحضور</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="rewards" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5v17M16 7H9.5a2.5 2.5 0 0 0 0 5H14a2.5 2.5 0 0 1 0 5H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 5h14v14H5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+                <span class="nav-label">المكافآت والرصيد</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+              <button class="tab" data-view="catalog" aria-controls="view" type="button">
+                <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                <span class="nav-label">محتوى التطبيق</span><span class="nav-marker" aria-hidden="true"></span>
+              </button>
+            </nav>
+            <div class="sidebar-foot"><span class="sidebar-live-dot"></span><span>النظام الإداري</span><span class="sidebar-foot-version">ELITE</span></div>
+          </aside>
+          <div class="dashboard-content">
+            <div id="summary" class="summary-grid"></div>
+            <section id="view" class="panel view-panel" aria-live="polite"></section>
+          </div>
+        </div>
       </section>
+      <footer class="footer">𝐃𝐞𝐯𝐞𝐥𝐨𝐩𝐞𝐝 𝐛𝐲 𝐒𝐯𝐒-𝐓𝐄𝐂</footer>
     </main>
   </body>
 </html>

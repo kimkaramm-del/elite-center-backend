@@ -1,0 +1,22 @@
+{
+  "name": "elite-center-staging",
+  "main": "src/index.js",
+  "triggers": {
+    "crons": ["15 4 * * *"]
+  },
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "assets": { "directory": "../admin-panel/dist" },
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "CORS_ORIGINS": "https://elite-center-staging.p444444444p.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "elite-center-staging",
+      "database_id": "8bcb4584-32f1-40b3-a09d-18fed5b405fd",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -9,62 +9,13 @@
     "contactTelegram": "",
     "logoPath": "/elite-logo.webp",
     "announcement": "",
-    "registrationOpen": true
+    "registrationOpen": true,
+    "studyTips": [],
+    "streakAttendanceTargetDays": 7,
+    "streakStudyTargetCount": 3,
+    "streakRewardSYP": 0
   },
   "grades": [
-    {
-      "id": 7,
-      "name": "السابع",
-      "title": "الصف السابع",
-      "stage": "المرحلة الإعدادية",
-      "subjects": [
-        {
-          "id": "ar",
-          "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
-          "price": 20,
-          "currency": "$"
-        },
-        {
-          "id": "en",
-          "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
-          "price": 20,
-          "currency": "$"
-        },
-        {
-          "id": "ma",
-          "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم"
-          ],
-          "price": 25,
-          "currency": "$"
-        },
-        {
-          "id": "sc",
-          "name": "العلوم",
-          "teachers": [
-            "أ. خالد الشامي"
-          ],
-          "price": 25,
-          "currency": "$"
-        },
-        {
-          "id": "so",
-          "name": "الاجتماعيات",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
-          "price": 15,
-          "currency": "$"
-        }
-      ]
-    },
     {
       "id": 8,
       "name": "الثامن",
@@ -74,45 +25,35 @@
         {
           "id": "ar",
           "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
+          "teachers": [],
           "price": 20,
           "currency": "$"
         },
         {
           "id": "en",
           "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
+          "teachers": [],
           "price": 20,
           "currency": "$"
         },
         {
           "id": "ma",
           "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "sc",
           "name": "العلوم",
-          "teachers": [
-            "أ. خالد الشامي"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "so",
           "name": "الاجتماعيات",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 15,
           "currency": "$"
         }
@@ -127,55 +68,42 @@
         {
           "id": "ar",
           "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "en",
           "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "fr",
           "name": "اللغة الفرنسية",
-          "teachers": [
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 20,
           "currency": "$"
         },
         {
           "id": "ma",
           "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "sc",
           "name": "العلوم",
-          "teachers": [
-            "أ. خالد الشامي",
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "so",
           "name": "الاجتماعيات",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 20,
           "currency": "$"
         }
@@ -190,54 +118,42 @@
         {
           "id": "ar",
           "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "en",
           "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
+          "teachers": [],
           "price": 25,
           "currency": "$"
         },
         {
           "id": "ma",
           "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         },
         {
           "id": "ph",
           "name": "الفيزياء",
-          "teachers": [
-            "أ. خالد الشامي"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "ch",
           "name": "الكيمياء",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "bi",
           "name": "علوم الحياة",
-          "teachers": [
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         }
@@ -252,55 +168,42 @@
         {
           "id": "ar",
           "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "en",
           "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
+          "teachers": [],
           "price": 30,
           "currency": "$"
         },
         {
           "id": "ma",
           "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم",
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 40,
           "currency": "$"
         },
         {
           "id": "ph",
           "name": "الفيزياء",
-          "teachers": [
-            "أ. خالد الشامي"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         },
         {
           "id": "ch",
           "name": "الكيمياء",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         },
         {
           "id": "bi",
           "name": "علوم الحياة",
-          "teachers": [
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         }
@@ -308,64 +211,109 @@
     },
     {
       "id": 12,
-      "name": "البكالوريا",
-      "title": "البكالوريا",
+      "name": "البكالوريا العلمي",
+      "title": "البكالوريا العلمي",
       "stage": "المرحلة الثانوية",
       "subjects": [
         {
           "id": "ar",
           "name": "اللغة العربية",
-          "teachers": [
-            "أ. ليلى الخطيب"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         },
         {
           "id": "en",
           "name": "اللغة الإنجليزية",
-          "teachers": [
-            "أ. سامر الحداد"
-          ],
+          "teachers": [],
           "price": 35,
           "currency": "$"
         },
         {
           "id": "ma",
           "name": "الرياضيات",
-          "teachers": [
-            "أ. رنا القاسم",
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 50,
           "currency": "$"
         },
         {
           "id": "ph",
           "name": "الفيزياء",
-          "teachers": [
-            "أ. خالد الشامي"
-          ],
+          "teachers": [],
           "price": 40,
           "currency": "$"
         },
         {
           "id": "ch",
           "name": "الكيمياء",
-          "teachers": [
-            "أ. هبة منصور"
-          ],
+          "teachers": [],
           "price": 45,
           "currency": "$"
         },
         {
           "id": "bi",
           "name": "علوم الحياة",
-          "teachers": [
-            "أ. يوسف النجار"
-          ],
+          "teachers": [],
           "price": 45,
           "currency": "SYP"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "البكالوريا الأدبي",
+      "title": "البكالوريا الأدبي",
+      "stage": "المرحلة الثانوية",
+      "schedule": [],
+      "subjects": [
+        {
+          "id": "ar",
+          "name": "اللغة العربية",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
+        },
+        {
+          "id": "lit",
+          "name": "الأدب والنصوص",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
+        },
+        {
+          "id": "en",
+          "name": "اللغة الإنجليزية",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
+        },
+        {
+          "id": "fr",
+          "name": "اللغة الفرنسية",
+          "teachers": [],
+          "price": 30,
+          "currency": "$"
+        },
+        {
+          "id": "his",
+          "name": "التاريخ",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
+        },
+        {
+          "id": "geo",
+          "name": "الجغرافيا",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
+        },
+        {
+          "id": "phi",
+          "name": "الفلسفة",
+          "teachers": [],
+          "price": 35,
+          "currency": "$"
         }
       ]
     }
@@ -378,7 +326,7 @@
       "category": "علمي",
       "level": "بكالوريا علمي",
       "summary": "جلسات مراجعة مكثفة مع أسئلة وأجوبة وتطبيقات على المنهج.",
-      "teacher": "أ. يوسف النجار"
+      "teacher": ""
     },
     {
       "id": "lit-2026",
@@ -386,7 +334,7 @@
       "category": "أدبي",
       "level": "بكالوريا أدبي",
       "summary": "تعليم نصوصي وتفسير وتدرب على أسئلة الفهم والتحليل.",
-      "teacher": "أ. ليلى الخطيب"
+      "teacher": ""
     },
     {
       "id": "math-2026",
@@ -394,7 +342,7 @@
       "category": "مقترح عام",
       "level": "بكالوريا",
       "summary": "أوراق تدريب، حلول خطوة بخطوة، ومراجعة تطبيقية للامتحانات.",
-      "teacher": "أ. رنا القاسم"
+      "teacher": ""
     }
   ]
 }

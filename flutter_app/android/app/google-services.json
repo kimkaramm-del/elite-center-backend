@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "4790789721",
+    "firebase_url": "https://elite-center-5-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "elite-center-5",
+    "storage_bucket": "elite-center-5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4790789721:android:d38006f10adb173993f348",
+        "android_client_info": {
+          "package_name": "com.elitecenter.svs"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "4790789721-gutmnh1b17prkkvm9n1v2stf940koprj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.elitecenter.svs",
+            "certificate_hash": "b784fcd3cb99dc0ba5772055b04c4ea49e740a7e"
+          }
+        },
+        {
+          "client_id": "4790789721-hebgl206k2dfj1sfuu7v86a6vog2qdgb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4nbr2NPAr0PtgVR1a8BxK5PHZDGMuALE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "4790789721-hebgl206k2dfj1sfuu7v86a6vog2qdgb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

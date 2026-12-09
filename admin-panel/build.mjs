@@ -1,27 +1,30 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  createRuntimeConfigScript,
+  resolveAdminBuildConfig,
+} from './build-config.js'
 
 const directory = dirname(fileURLToPath(import.meta.url))
 const outputDirectory = resolve(directory, 'dist')
-const apiBaseUrl = process.env.API_BASE_URL
-
-if (!apiBaseUrl) throw new Error('API_BASE_URL must be set for the admin site build.')
-
-const apiUrl = new URL(apiBaseUrl)
-if (!['http:', 'https:'].includes(apiUrl.protocol) ||
-    apiUrl.protocol !== 'https:' && apiUrl.hostname !== 'localhost') {
-  throw new Error('API_BASE_URL must use HTTPS except for localhost development.')
-}
+const config = resolveAdminBuildConfig(process.env)
 
 await rm(outputDirectory, { recursive: true, force: true })
 await mkdir(outputDirectory, { recursive: true })
-for (const file of ['index.html', 'styles.css', 'app.js']) {
+for (const file of ['index.html', 'styles.css', 'navigation.css', 'app.js']) {
   await cp(resolve(directory, file), resolve(outputDirectory, file))
 }
+const indexPath = resolve(outputDirectory, 'index.html')
+const indexHtml = await readFile(indexPath, 'utf8')
+await writeFile(
+  indexPath,
+  indexHtml.replace('__CSP_CONNECT_SRC__', config.apiBaseUrl),
+  'utf8',
+)
 await writeFile(
   resolve(outputDirectory, 'runtime-config.js'),
-  `window.ELITE_ADMIN_CONFIG = Object.freeze(${JSON.stringify({ apiBaseUrl: apiUrl.origin })});\n`,
+  createRuntimeConfigScript(config),
   'utf8',
 )
 
@@ -36,4 +39,4 @@ for (const file of await readdir(outputDirectory)) {
     throw new Error(`A private server variable was embedded in ${file}.`)
   }
 }
-console.log(`Built admin panel for ${apiUrl.origin}`)
+console.log(`Built admin panel for ${config.environment}: ${config.apiBaseUrl}`)

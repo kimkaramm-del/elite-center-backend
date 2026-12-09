@@ -1,0 +1,181 @@
+{
+  "subscriptions": {
+    "codes": [
+      {
+        "id": "synthetic-subscription-a",
+        "requestId": "synthetic-request-a",
+        "email": "student-a@example.test",
+        "studentName": "Synthetic Student A",
+        "phone": "0000000000",
+        "grade": "Synthetic Grade",
+        "gradeId": 1,
+        "subjectIds": ["synthetic-subject"],
+        "subjectNames": ["Synthetic Subject"],
+        "codeSalt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "codeHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "active": true,
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "id": "synthetic-request-a",
+      "name": "Synthetic Student A",
+      "phone": "0000000000",
+      "email": "student-a@example.test",
+      "gradeId": 1,
+      "gradeTitle": "Synthetic Grade",
+      "programType": "center",
+      "subjectIds": ["synthetic-subject"],
+      "subjectNames": ["Synthetic Subject"],
+      "status": "approved",
+      "statusMessage": "",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "firebaseUid": "synthetic-firebase-uid"
+    }
+  ],
+  "studentProfiles": {
+    "profiles": {
+      "student-a@example.test": {
+        "displayName": "Synthetic Student A",
+        "contactPhone": "0000000000",
+        "photoFile": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+        "updatedAt": "2026-01-01T00:00:00.000Z"
+      }
+    }
+  },
+  "firebaseStudentLinks": {
+    "users": {
+      "synthetic-firebase-uid": {
+        "subscriptionId": "synthetic-subscription-a",
+        "email": "student-a@example.test",
+        "linkedAt": "2026-01-01T00:00:00.000Z"
+      }
+    }
+  },
+  "teacherProfiles": {
+    "teachers": {
+      "synthetic-teacher-uid": {
+        "email": "teacher@example.test",
+        "displayName": "Synthetic Teacher",
+        "specialty": "Synthetic Specialty",
+        "subjects": ["synthetic-subject"],
+        "active": true,
+        "approvedAt": "2026-01-01T00:00:00.000Z"
+      }
+    }
+  },
+  "staffAccounts": {
+    "accounts": [
+      {
+        "id": "synthetic-staff-a",
+        "email": "staff@example.test",
+        "displayName": "Synthetic Staff",
+        "role": "manager",
+        "active": true,
+        "codeSalt": "cccccccccccccccccccccccccccccccc",
+        "codeHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "community": {
+    "posts": [
+      {
+        "id": "synthetic-post-a",
+        "subscriptionId": "synthetic-subscription-a",
+        "author": {
+          "studentName": "Synthetic Student A",
+          "grade": "Synthetic Grade",
+          "role": "student"
+        },
+        "text": "Synthetic post A",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "likes": ["synthetic-subscription-a", "teacher:synthetic-teacher-uid"],
+        "comments": [
+          {
+            "id": "synthetic-comment-a",
+            "author": {
+              "studentName": "Synthetic Student A",
+              "grade": "Synthetic Grade",
+              "role": "student"
+            },
+            "text": "Synthetic comment",
+            "createdAt": "2026-01-01T00:00:00.000Z"
+          }
+        ],
+        "hiddenAt": null
+      },
+      {
+        "id": "synthetic-post-teacher",
+        "subscriptionId": "teacher:synthetic-teacher-uid",
+        "author": {
+          "studentName": "Synthetic Teacher",
+          "grade": "Synthetic Specialty",
+          "role": "teacher",
+          "isTeacher": true
+        },
+        "text": "Synthetic teacher post",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "likes": [],
+        "comments": [],
+        "hiddenAt": null
+      }
+    ],
+    "bookmarks": [
+      {
+        "subscriptionId": "synthetic-subscription-a",
+        "postId": "synthetic-post-a",
+        "createdAt": "2026-01-01T00:00:00.000Z"
+      }
+    ],
+    "reports": [
+      {
+        "id": "synthetic-report-a",
+        "postId": "synthetic-post-a",
+        "subscriptionId": "synthetic-subscription-a",
+        "reason": "Synthetic reason",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "resolvedAt": null
+      }
+    ],
+    "announcements": [
+      {
+        "id": "synthetic-announcement-a",
+        "text": "Synthetic announcement",
+        "publishedByAdminId": "synthetic-admin",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "archivedAt": null
+      }
+    ],
+    "notifications": [
+      {
+        "id": "synthetic-notification-a",
+        "subscriptionId": "synthetic-subscription-a",
+        "type": "announcement",
+        "referenceId": "synthetic-announcement-a",
+        "text": "Synthetic notification",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "readAt": null
+      }
+    ]
+  },
+  "studentSessions": {
+    "sessions": [
+      {
+        "token": "synthetic-session-token"
+      }
+    ]
+  },
+  "notificationDevices": {
+    "devices": [
+      {
+        "fid": "synthetic-push-token"
+      }
+    ]
+  },
+  "unrelatedData": {
+    "privateValue": "synthetic-unrelated-sentinel"
+  }
+}

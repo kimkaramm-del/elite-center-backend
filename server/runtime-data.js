@@ -25,8 +25,8 @@ export async function initializeRuntimeData({ dataDirectory, catalogSeedPath }) 
   }
 }
 
-export async function migrateLegacyData(dataStore, dataDirectory) {
-  await dataStore.migrateLegacyFiles([
+export function migrateLegacyData(dataStore, dataDirectory) {
+  dataStore.migrateLegacyFiles([
     { key: 'catalog', path: join(dataDirectory, 'catalog.json'), fallback: {} },
     { key: 'requests', path: join(dataDirectory, 'requests.json'), fallback: [] },
     { key: 'subscriptions', path: join(dataDirectory, 'subscriptions.json'), fallback: { codes: [] } },

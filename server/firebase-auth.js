@@ -6,15 +6,10 @@ export class FirebaseConfigurationError extends Error {}
 export class FirebaseIdentityError extends Error {}
 
 let firebaseAuth
-let firebaseApp
 
-export function getConfiguredFirebaseApp() {
-  if (firebaseApp) return firebaseApp
+function getConfiguredAuth() {
+  if (firebaseAuth) return firebaseAuth
 
-  const expectedProjectId = process.env.FIREBASE_PROJECT_ID?.trim()
-  if (!expectedProjectId) {
-    throw new FirebaseConfigurationError('Firebase project ID is not configured.')
-  }
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
   if (!serviceAccountJson) {
     throw new FirebaseConfigurationError('Firebase Admin is not configured.')
@@ -29,31 +24,22 @@ export function getConfiguredFirebaseApp() {
   if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
     throw new FirebaseConfigurationError('Firebase service-account JSON is incomplete.')
   }
-  if (expectedProjectId !== serviceAccount.project_id) {
+  if (process.env.FIREBASE_PROJECT_ID &&
+      process.env.FIREBASE_PROJECT_ID !== serviceAccount.project_id) {
     throw new FirebaseConfigurationError('Firebase project IDs do not match.')
   }
 
   try {
-    const existingApp = getApps().find((item) => item.name === 'elite-center-auth')
-    if (existingApp && existingApp.options.projectId !== expectedProjectId) {
-      throw new FirebaseConfigurationError('Firebase project IDs do not match.')
-    }
-    firebaseApp = existingApp ??
+    const app = getApps().find((item) => item.name === 'elite-center-auth') ??
       initializeApp({
         credential: cert(serviceAccount),
-        projectId: expectedProjectId,
+        projectId: serviceAccount.project_id,
       }, 'elite-center-auth')
-    return firebaseApp
-  } catch (error) {
-    if (error instanceof FirebaseConfigurationError) throw error
+    firebaseAuth = getAuth(app)
+    return firebaseAuth
+  } catch {
     throw new FirebaseConfigurationError('Firebase Admin credentials are invalid.')
   }
-}
-
-function getConfiguredAuth() {
-  if (firebaseAuth) return firebaseAuth
-  firebaseAuth = getAuth(getConfiguredFirebaseApp())
-  return firebaseAuth
 }
 
 export function createGoogleIdentityTokenVerifier(getAuth = getConfiguredAuth) {

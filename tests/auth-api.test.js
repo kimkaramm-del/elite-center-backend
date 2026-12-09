@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -10,6 +11,9 @@ import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
 
 const projectDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const teacherUid = 'google.com:teacher-1'
+const teacherEmail = 'teacher@example.test'
+const teacherSessionToken = 'teacher-content-management-test-token'
 const requestId = '11111111-1111-4111-8111-111111111111'
 const otherRequestId = '22222222-2222-4222-8222-222222222222'
 const email = 'student@example.test'
@@ -163,6 +167,155 @@ after(async () => {
   if (dataDirectory) await rm(dataDirectory, { recursive: true, force: true })
 })
 
+test('teachers can manage guidance and schedule without editing the wider catalog', async () => {
+  await stopApiServer()
+  writeStoredData('teacherProfiles', {
+    teachers: {
+      [teacherUid]: {
+        uid: teacherUid,
+        email: teacherEmail,
+        displayName: 'أستاذ تجريبي',
+        specialty: 'رياضيات',
+        active: true,
+      },
+    },
+  })
+  writeStoredData('studentSessions', {
+    sessions: [{
+      id: createHash('sha256').update(teacherSessionToken).digest('hex'),
+      role: 'teacher',
+      teacherUid,
+      email: teacherEmail,
+      expiresAt: Date.now() + 60 * 60 * 1000,
+    }],
+  })
+  startApiServer()
+  await waitForApiServer()
+
+  const unauthenticated = await fetch(`${baseUrl}/api/teacher/learning-content`)
+  assert.equal(unauthenticated.status, 401)
+
+  const studentLogin = await fetch(`${baseUrl}/api/verify-code`, {
+    method: 'POST',
+    headers: { origin: 'https://localhost', 'content-type': 'application/json' },
+    body: JSON.stringify({ email, code: accessCode }),
+  })
+  const { sessionToken: studentToken } = await studentLogin.json()
+  const studentAccess = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    headers: { authorization: `Bearer ${studentToken}` },
+  })
+  assert.equal(studentAccess.status, 403)
+
+  const teacherHeaders = {
+    authorization: `Bearer ${teacherSessionToken}`,
+    'content-type': 'application/json',
+  }
+  const initialContent = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    headers: teacherHeaders,
+  })
+  assert.equal(initialContent.status, 200)
+
+  const content = {
+    studyTips: [{ title: 'نصيحة', text: 'راجع دروسك يومياً.' }],
+    schedule: [{
+      gradeId: 1,
+      subject: 'رياضيات',
+      day: 'الاثنين',
+      time: '10:00',
+      teacher: 'أستاذ تجريبي',
+    }],
+  }
+  const savedContent = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    method: 'PUT',
+    headers: teacherHeaders,
+    body: JSON.stringify(content),
+  })
+  assert.equal(savedContent.status, 200)
+  const persistedContent = await (await fetch(
+    `${baseUrl}/api/teacher/learning-content`,
+    { headers: teacherHeaders },
+  )).json()
+  assert.deepEqual(persistedContent.studyTips, content.studyTips)
+  assert.deepEqual(persistedContent.schedule, [{
+    ...content.schedule[0],
+    gradeTitle: 'الصف التجريبي',
+  }])
+  const contentNotifications = await (await fetch(`${baseUrl}/api/notifications`, {
+    headers: { authorization: `Bearer ${studentToken}` },
+  })).json()
+  assert.equal(contentNotifications.items.some((item) => item.type === 'tips'), true)
+  assert.equal(contentNotifications.items.some((item) => item.type === 'schedule'), true)
+  const teacherProfile = await (await fetch(`${baseUrl}/api/profile`, {
+    headers: teacherHeaders,
+  })).json()
+  assert.equal(teacherProfile.role, 'teacher')
+  assert.equal(teacherProfile.schedule.length, 1)
+  assert.equal(teacherProfile.studyTips.length, 1)
+
+  const updatedTips = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    method: 'PUT',
+    headers: teacherHeaders,
+    body: JSON.stringify({ studyTips: [{ title: 'نصيحة معدلة', text: 'نظّم وقتك.' }] }),
+  })
+  assert.equal(updatedTips.status, 200)
+  const contentAfterTipEdit = await (await fetch(
+    `${baseUrl}/api/teacher/learning-content`,
+    { headers: teacherHeaders },
+  )).json()
+  assert.equal(contentAfterTipEdit.schedule.length, 1)
+  assert.equal(contentAfterTipEdit.studyTips[0].title, 'نصيحة معدلة')
+
+  const invalidGrade = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    method: 'PUT',
+    headers: teacherHeaders,
+    body: JSON.stringify({
+      ...content,
+      schedule: [{ ...content.schedule[0], gradeId: 999 }],
+    }),
+  })
+  assert.equal(invalidGrade.status, 400)
+  const widenedPayload = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    method: 'PUT',
+    headers: teacherHeaders,
+    body: JSON.stringify({ ...content, catalog: { settings: {} } }),
+  })
+  assert.equal(widenedPayload.status, 400)
+
+  const deletedContent = await fetch(`${baseUrl}/api/teacher/learning-content`, {
+    method: 'PUT',
+    headers: teacherHeaders,
+    body: JSON.stringify({ studyTips: [], schedule: [] }),
+  })
+  assert.equal(deletedContent.status, 200)
+  const emptyContent = await (await fetch(
+    `${baseUrl}/api/teacher/learning-content`,
+    { headers: teacherHeaders },
+  )).json()
+  assert.deepEqual(emptyContent.studyTips, [])
+  assert.deepEqual(emptyContent.schedule, [])
+
+  await stopApiServer()
+  writeStoredData('teacherProfiles', { teachers: {} })
+  writeStoredData('studentSessions', { sessions: [] })
+  writeStoredData('catalog', {
+    grades: [{ id: 1, title: 'الصف التجريبي', subjects: [{ id: 'math', name: 'رياضيات' }] }],
+    news: [],
+    digitalCourses: [],
+    settings: { registrationOpen: true },
+  })
+  writeStoredData('community', {
+    posts: [],
+    announcements: [],
+    notifications: [],
+    reports: [],
+    bookmarks: [],
+    imports: [],
+    marks: [],
+  })
+  startApiServer()
+  await waitForApiServer()
+})
+
 test('protects request status, supports safe profile edits, and revokes student sessions on logout', async () => {
   const flutterPutPreflight = await fetch(`${baseUrl}/api/profile`, {
     method: 'OPTIONS',
@@ -280,6 +433,10 @@ test('protects request status, supports safe profile edits, and revokes student 
   const updatedSession = await updatedSessionResponse.json()
   assert.equal(updatedSession.studentName, detailsUpdatedProfile.name)
   assert.equal(updatedSession.phone, detailsUpdatedProfile.phone)
+  assert.equal(
+    updatedSession.subscriptionId,
+    readStoredData('subscriptions').codes.find((item) => item.email === email)?.id,
+  )
 
   const imageDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC'
   const photoUpdateResponse = await fetch(`${baseUrl}/api/profile`, {
@@ -298,6 +455,7 @@ test('protects request status, supports safe profile edits, and revokes student 
   const otherSubscription = subscriptionsForPrivacy.codes.find((item) => item.email === otherEmail)
   const announcementId = '33333333-3333-4333-8333-333333333333'
   const notificationId = '44444444-4444-4444-8444-444444444444'
+  const marksNotificationId = '55555555-5555-4555-8555-555555555555'
   writeStoredData('community', {
     posts: [],
     announcements: [{ id: announcementId, text: 'إعلان تجريبي', createdAt: new Date().toISOString(), archivedAt: null }],
@@ -307,6 +465,14 @@ test('protects request status, supports safe profile edits, and revokes student 
       type: 'announcement',
       referenceId: announcementId,
       text: 'خاص بطالب آخر',
+      createdAt: new Date().toISOString(),
+      readAt: null,
+    }, {
+      id: marksNotificationId,
+      subscriptionId: ownerSubscription.id,
+      type: 'marks',
+      referenceId: 'batch-1',
+      text: 'نُشرت علامات جديدة.',
       createdAt: new Date().toISOString(),
       readAt: null,
     }],
@@ -339,6 +505,23 @@ test('protects request status, supports safe profile edits, and revokes student 
   const ownNotifications = await ownNotificationsResponse.json()
   assert.equal(ownNotifications.items.some((item) => item.id === notificationId), false)
   assert.equal(ownNotifications.items.some((item) => item.referenceId === announcementId && item.type === 'announcement'), true)
+  const markAnnouncementsReadResponse = await fetch(`${baseUrl}/api/notifications/read-section`, {
+    method: 'POST',
+    headers: {
+      ...browserAuthHeaders(loginResponses[0], true),
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ type: 'announcement' }),
+  })
+  assert.equal(markAnnouncementsReadResponse.status, 200)
+  const notificationsAfterSectionRead = await (await fetch(`${baseUrl}/api/notifications`, {
+    headers: authorization,
+  })).json()
+  assert.equal(notificationsAfterSectionRead.unreadCount, 1)
+  assert.equal(
+    notificationsAfterSectionRead.items.find((item) => item.id === marksNotificationId).isRead,
+    false,
+  )
   const ownNotificationId = announcements.items[0].notificationId
   const markReadResponse = await fetch(`${baseUrl}/api/notifications/${ownNotificationId}/read`, {
     method: 'POST',
@@ -428,11 +611,26 @@ test('protects request status, supports safe profile edits, and revokes student 
     headers: { cookie: authorization.cookie, origin: 'http://127.0.0.1', 'sec-fetch-site': 'same-origin' },
   })
   assert.equal(csrfRejectedResponse.status, 403)
+
+  const subscriptions = readStoredData('subscriptions')
+  const subscription = subscriptions.codes.find((item) => item.email === email)
+  assert.ok(subscription?.id)
+  writeStoredData('notificationDevices', {
+    devices: [
+      { fid: 'device-a-installation-id-0123456789', subscriptionId: subscription.id, updatedAt: '2026-12-07T00:00:00.000Z' },
+      { fid: 'device-b-installation-id-0123456789', subscriptionId: subscription.id, updatedAt: '2026-12-07T00:00:00.000Z' },
+    ],
+  })
   const logoutResponse = await fetch(`${baseUrl}/api/logout`, {
     method: 'POST',
-    headers: browserAuthHeaders(loginResponses[0], true),
+    headers: { ...browserAuthHeaders(loginResponses[0], true), 'content-type': 'application/json' },
+    body: JSON.stringify({ firebaseInstallationId: 'device-a-installation-id-0123456789' }),
   })
   assert.equal(logoutResponse.status, 200)
+  assert.deepEqual(
+    readStoredData('notificationDevices').devices.map((item) => item.fid),
+    ['device-b-installation-id-0123456789'],
+  )
   const invalidatedSessionResponse = await fetch(`${baseUrl}/api/session`, { headers: authorization })
   assert.equal(invalidatedSessionResponse.status, 401)
   const concurrentSessionResponse = await fetch(`${baseUrl}/api/session`, {
@@ -571,6 +769,41 @@ test('protects the web admin API with a session and strips stored access-code ha
   assert.equal(JSON.stringify(data).includes('codeHash'), false)
   assert.equal(JSON.stringify(data).includes('codeSalt'), false)
 
+  const publishedAnnouncement = await fetch(`${baseUrl}/api/admin/announcements`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'publish', text: 'إعلان قابل للتعديل' }),
+  })
+  assert.equal(publishedAnnouncement.status, 201)
+  const announcement = await publishedAnnouncement.json()
+  const editedAnnouncement = await fetch(`${baseUrl}/api/admin/announcements`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'edit', id: announcement.id, text: 'إعلان معدل' }),
+  })
+  assert.equal(editedAnnouncement.status, 200)
+  const communityAfterEdit = readStoredData('community')
+  assert.equal(
+    communityAfterEdit.announcements.find((item) => item.id === announcement.id).text,
+    'إعلان معدل',
+  )
+  const deletedAnnouncement = await fetch(`${baseUrl}/api/admin/announcements`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ action: 'delete', id: announcement.id }),
+  })
+  assert.equal(deletedAnnouncement.status, 200)
+  const communityAfterDelete = readStoredData('community')
+  assert.equal(
+    communityAfterDelete.announcements.some((item) => item.id === announcement.id),
+    false,
+  )
+  assert.equal(
+    communityAfterDelete.notifications.some((item) =>
+      item.type === 'announcement' && item.referenceId === announcement.id),
+    false,
+  )
+
   const csrfRejected = await fetch(`${baseUrl}/api/admin/catalog`, {
     method: 'PUT',
     headers: { cookie, 'content-type': 'application/json' },
@@ -624,6 +857,37 @@ test('protects the web admin API with a session and strips stored access-code ha
   })
   assert.equal(teacherDisabled.status, 200)
   assert.equal((await teacherDisabled.json()).active, false)
+  const createdTeacher = await fetch(`${baseUrl}/api/admin/teachers`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'New.Teacher@Example.test', displayName: 'أستاذ جديد', specialty: 'فيزياء', subjects: ['فيزياء'] }),
+  })
+  assert.equal(createdTeacher.status, 201)
+  const createdTeacherBody = await createdTeacher.json()
+  assert.match(createdTeacherBody.uid, /^invite:/)
+  assert.equal(createdTeacherBody.email, 'new.teacher@example.test')
+  const duplicateTeacher = await fetch(`${baseUrl}/api/admin/teachers`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'new.teacher@example.test', displayName: 'مكرر' }),
+  })
+  assert.equal(duplicateTeacher.status, 409)
+  const badTeacher = await fetch(`${baseUrl}/api/admin/teachers`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'not-an-email', displayName: 'أستاذ' }),
+  })
+  assert.equal(badTeacher.status, 400)
+  const deletedTeacher = await fetch(`${baseUrl}/api/admin/teachers/${encodeURIComponent(createdTeacherBody.uid)}`, {
+    method: 'DELETE',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+  })
+  assert.equal(deletedTeacher.status, 200)
+  const deletedAgain = await fetch(`${baseUrl}/api/admin/teachers/${encodeURIComponent(createdTeacherBody.uid)}`, {
+    method: 'DELETE',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+  })
+  assert.equal(deletedAgain.status, 404)
   writeStoredData('teacherProfiles', { teachers: {} })
 
   const linkedSubscription = readStoredData('subscriptions').codes.find((item) => item.email === email)
@@ -643,6 +907,74 @@ test('protects the web admin API with a session and strips stored access-code ha
   })
   assert.equal(reissuedCode.status, 200)
   assert.deepEqual(readStoredData('firebaseStudentLinks').users, {})
+
+  const editableSubscriptionResponse = await fetch(`${baseUrl}/api/admin/codes`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      studentName: 'طالب قابل للتعديل',
+      email: 'edit.student@example.test',
+      grade: 'الصف التجريبي',
+    }),
+  })
+  assert.equal(editableSubscriptionResponse.status, 201)
+  const editableSubscription = await editableSubscriptionResponse.json()
+  writeStoredData('firebaseStudentLinks', {
+    users: {
+      'google.com:editable-student': {
+        subscriptionId: editableSubscription.item.id,
+        email: 'edit.student@example.test',
+        linkedAt: new Date().toISOString(),
+      },
+    },
+  })
+  const editedSubscriptionResponse = await fetch(
+    `${baseUrl}/api/admin/codes/${editableSubscription.item.id}`,
+    {
+      method: 'PATCH',
+      headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        studentName: 'طالب بعد التعديل',
+        email: 'edited.student@example.test',
+        grade: 'الصف التجريبي',
+      }),
+    },
+  )
+  assert.equal(editedSubscriptionResponse.status, 200)
+  assert.equal((await editedSubscriptionResponse.json()).item.email, 'edited.student@example.test')
+  assert.deepEqual(readStoredData('firebaseStudentLinks').users, {})
+  assert.equal((await fetch(
+    `${baseUrl}/api/admin/codes/${editableSubscription.item.id}`,
+    {
+      method: 'DELETE',
+      headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    },
+  )).status, 200)
+
+  const approvalFid = 'test-installation-id-012345'
+  writeStoredData('notificationDevices', {
+    devices: [{ fid: approvalFid, requestId, subscriptionId: null }],
+  })
+  const approveRequestResponse = await fetch(`${baseUrl}/api/admin/requests`, {
+    method: 'POST',
+    headers: { cookie, origin: baseUrl, 'X-Elite-CSRF': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ id: requestId, status: 'approved' }),
+  })
+  assert.equal(approveRequestResponse.status, 200)
+  const approvedRequestSubscription = readStoredData('subscriptions').codes.find(
+    (item) => item.requestId === requestId,
+  )
+  assert.ok(approvedRequestSubscription)
+  const linkedApprovalDevice = readStoredData('notificationDevices').devices[0]
+  assert.equal(linkedApprovalDevice.fid, approvalFid)
+  assert.equal(linkedApprovalDevice.requestId, null)
+  assert.equal(linkedApprovalDevice.subscriptionId, approvedRequestSubscription.id)
+  assert.equal(typeof linkedApprovalDevice.updatedAt, 'string')
+  assert.equal(
+    readStoredData('community').notifications.some((item) =>
+      item.subscriptionId === approvedRequestSubscription.id && item.type === 'request'),
+    true,
+  )
 
   const logout = await fetch(`${baseUrl}/api/admin/logout`, {
     method: 'POST',
@@ -687,4 +1019,45 @@ test('does not save a Google registration until the server verifies its Firebase
 
   assert.equal(response.status, 503)
   assert.equal(readStoredData('requests').length, requestsBefore.length)
+})
+
+test('returns 413 for oversized bodies on admin login and Google student login', async () => {
+  const adminOversized = await fetch(`${baseUrl}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code: 'x'.repeat(3000) }),
+  })
+  assert.equal(adminOversized.status, 413)
+
+  const googleOversized = await fetch(`${baseUrl}/api/auth/google/student`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idToken: 'x'.repeat(20_000) }),
+  })
+  assert.equal(googleOversized.status, 413)
+
+  const googleMalformed = await fetch(`${baseUrl}/api/auth/google/student`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{',
+  })
+  assert.equal(googleMalformed.status, 400)
+})
+
+test('distinguishes malformed JSON and oversized request bodies', async () => {
+  const malformed = await fetch(`${baseUrl}/api/staff/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{',
+  })
+  assert.equal(malformed.status, 400)
+
+  const oversized = await fetch(`${baseUrl}/api/staff/login`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ email: 'test@example.test', password: 'x'.repeat(3000) }),
+  })
+  assert.equal(oversized.status, 413)
 })
